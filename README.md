@@ -35,8 +35,8 @@ That's why I was inspired to create this module, which solves this problem, you 
 This plugin supports several strapi versions, use this table to choose the correct one for your strapi version
 
 | Strapi 4 | Strapi 5 |
-| -------- | -------- |
-| 1.x.x    | 2.x.x    |
+| -------- |----------|
+| 1.x.x    | 5.x.x    |
 
 ## ⏳ Installation
 
