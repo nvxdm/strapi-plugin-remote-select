@@ -4,7 +4,7 @@ import { getRemoteSelectRegisterOptions } from '../../utils/getRemoteSelectRegis
 import getTrad from '../../utils/getTrad';
 import SearchableRemoteSelectInputIcon from '../SearchableRemoteSelectInputIcon';
 
-export function registerSearchableRemoteSelect(app: StrapiApp): void {
+export function registerSearchableRemoteSelect(app: StrapiApp, presetNames: string[]): void {
   app.customFields.register({
     name: 'searchable-remote-select',
     pluginId: pluginId,
@@ -21,6 +21,6 @@ export function registerSearchableRemoteSelect(app: StrapiApp): void {
     components: {
       Input: async () => import(/* webpackChunkName: "RemoteSelect" */ './SearchableRemoteSelect'),
     },
-    options: getRemoteSelectRegisterOptions('searchable'),
+    options: getRemoteSelectRegisterOptions('searchable', presetNames),
   });
 }

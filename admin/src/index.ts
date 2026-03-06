@@ -3,6 +3,7 @@ import { Initializer } from './components/Initializer';
 import { registerRemoteSelect } from './components/RemoteSelect/registerRemoteSelect';
 import { registerSearchableRemoteSelect } from './components/SearchableRemoteSelect/registerSearchableRemoteSelect';
 import { PLUGIN_ID } from './pluginId';
+import { fetchPresetNames } from './utils/fetchPresetNames';
 import { getTranslation } from './utils/getTranslation';
 
 export default {
@@ -14,8 +15,9 @@ export default {
       name: PLUGIN_ID,
     });
 
-    registerRemoteSelect(app);
-    registerSearchableRemoteSelect(app);
+    const presetNames = fetchPresetNames();
+    registerRemoteSelect(app, presetNames);
+    registerSearchableRemoteSelect(app, presetNames);
   },
 
   async registerTrads(app: any) {

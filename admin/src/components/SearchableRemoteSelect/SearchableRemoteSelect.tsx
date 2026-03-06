@@ -1,7 +1,6 @@
 import { Checkbox, Combobox, ComboboxOption, Field, Flex, Tag } from '@strapi/design-system';
 import { Cross } from '@strapi/icons';
-import { debounce } from 'lodash-es';
-import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { FlexibleSelectConfig } from '../../../../types/FlexibleSelectConfig';
 import { SearchableRemoteSelectValue } from '../../../../types/SearchableRemoteSelectValue';
@@ -51,13 +50,14 @@ export default function SearchableRemoteSelect(attrs: any) {
   const [searchModel, setSearchModel] = useState<string>(
     valueParsed && isSingleParsed(valueParsed) ? valueParsed.label : ''
   );
-  const loadOptionsDebounced = useCallback(
-    debounce((value: string) => {
+  const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const loadOptionsDebounced = useCallback((value: string) => {
+    clearTimeout(timeoutRef.current);
+    timeoutRef.current = setTimeout(() => {
       setIsLoading(true);
       loadOptions(value);
-    }, 500),
-    []
-  );
+    }, 500);
+  }, []);
 
   useEffect(() => {
     loadOptionsDebounced(valueParsed && isSingleParsed(valueParsed) ? valueParsed.label : '');
@@ -65,21 +65,21 @@ export default function SearchableRemoteSelect(attrs: any) {
 
   async function loadOptions(searchModel: string): Promise<void> {
     try {
-      const config = { ...selectConfiguration.fetch };
-      config.url = (config.url || '').replace('{q}', searchModel);
+      const body = selectConfiguration.preset
+        ? {
+            preset: selectConfiguration.preset,
+            search: searchModel,
+            mapping: selectConfiguration.mapping,
+          }
+        : {
+            fetch: selectConfiguration.fetch,
+            search: searchModel,
+            mapping: selectConfiguration.mapping,
+          };
 
-      const res = await fetch(window.location.origin + '/remote-select/options-proxy', {
+      const res = await fetch('/remote-select/options-proxy', {
         method: 'POST',
-        body: JSON.stringify({
-          fetch: {
-            ...selectConfiguration.fetch,
-            url: selectConfiguration.fetch.url.replace('{q}', searchModel),
-            body:
-              selectConfiguration.fetch.body &&
-              selectConfiguration.fetch.body.replace('{q}', searchModel),
-          },
-          mapping: selectConfiguration.mapping,
-        }),
+        body: JSON.stringify(body),
         headers: {
           'Content-Type': 'application/json',
         },

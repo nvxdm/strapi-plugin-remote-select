@@ -60,12 +60,13 @@ export default function RemoteSelect({
   async function loadOptions(): Promise<void> {
     setIsLoading(true);
     try {
+      const body = selectConfiguration.preset
+        ? { preset: selectConfiguration.preset, mapping: selectConfiguration.mapping }
+        : { fetch: selectConfiguration.fetch, mapping: selectConfiguration.mapping };
+
       const res = await fetch('/remote-select/options-proxy', {
         method: 'POST',
-        body: JSON.stringify({
-          fetch: selectConfiguration.fetch,
-          mapping: selectConfiguration.mapping,
-        }),
+        body: JSON.stringify(body),
         headers: {
           'Content-Type': 'application/json',
         },

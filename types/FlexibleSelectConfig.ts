@@ -1,4 +1,5 @@
 export interface FlexibleSelectConfig {
+  preset?: string;
   fetch: FlexibleSelectFetchConfig;
   mapping: FlexibleSelectMappingConfig;
   select: FlexibleSelectSelectConfig;

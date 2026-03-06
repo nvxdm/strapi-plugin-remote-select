@@ -64,7 +64,7 @@ Each input select that this plugin adds has a similar configuration:
 
 ### Basic settings
 
-Note on labels: You can now generate option labels either by extracting a single field via JSONPath or by composing multiple fields using lodash template syntax. See the table below and examples afterward.
+Note on labels: You can generate option labels either by extracting a single field via JSONPath or by composing multiple fields using template syntax (`{{ field }}`). Supports dot-path access for nested properties (e.g., `{{ address.city }}`). See the table below and examples afterward.
 
 Module is using JSON path for allow configurable way to get an option array, label, and value for options objects. Learn more about [JSON path here](https://github.com/dchester/jsonpath)
 
@@ -75,7 +75,7 @@ Module is using JSON path for allow configurable way to get an option array, lab
 | Fetch options request body              | `string` | HTTP body for requesting options. Provide a your custom body for options fetching.                                   |
 | Fetch options request custom headers    | `string` | Custom fetch options request headers in raw format, one header per line. For example: Content-type: application/json |
 | JSON path to options array              | `string` | `$` - here it is the body answer to the options request                                                              |
-| JSON path to label for each item object | `string` | JSON path or lodash template to generate label. Use JSON path (e.g., `$.title`) to extract a single field, or lodash template syntax to combine multiple fields (e.g., `<%= title %> - <%= category %>`). `$` represents each option item selected from "JSON path to options array" |
+| JSON path to label for each item object | `string` | JSON path or template to generate label. Use JSON path (e.g., `$.title`) to extract a single field, or template syntax to combine multiple fields (e.g., `{{ title }} - {{ category }}`). Supports nested access (e.g., `{{ address.city }}`). `$` represents each option item selected from "JSON path to options array" |
 | JSON path to value for each item object | `string` | `$` - here it is the each options item selected from "JSON path to options array"                                    |
 
 Advanced settings:
@@ -98,28 +98,131 @@ Add variables to your plugin configuration in `config/plugins.js`:
 module.exports = {
   "remote-select": {
     enabled: true,
-    variables: {
-      apiBaseUrl: "https://api.example.com",
-      apiVersion: "v2",
-      authToken: "your-auth-token"
-    }
+    config: {
+      variables: {
+        apiBaseUrl: "https://api.example.com",
+        apiVersion: "v2",
+        authToken: "your-auth-token",
+      },
+    },
   },
 };
 ```
 
 ### Using variables
-You can use variables in your configuration by surrounding the variable name with curly braces:
-- In API URLs: `{apiBaseUrl}/products/{apiVersion}/list`
-- In request headers: `Authorization: Bearer {authToken}`
-- In request bodies: `{ "version": "{apiVersion}" }`
+You can use variables in your configuration using the `{{ variableName }}` template syntax (same as label templates):
+- In API URLs: `{{ apiBaseUrl }}/products/{{ apiVersion }}/list`
+- In request headers: `Authorization: Bearer {{ authToken }}`
+- In request bodies: `{ "version": "{{ apiVersion }}" }`
 
 Variables provide a convenient way to:
 - Manage environment-specific API endpoints
 - Share authentication tokens across multiple select configurations
 - Update common values in one place instead of modifying each select configuration
 
-If a variable isn't defined in your configuration, the placeholder will remain unchanged in the request.
 
+## Configuration Presets
+
+Presets allow you to define reusable fetch configurations in your plugin config and reference them by name when configuring fields. This keeps API details (URLs, tokens, mapping) in one place — instead of duplicating the same configuration across multiple fields, you just select a preset by name. Secrets (API keys, tokens) stay server-side and are never exposed to the browser.
+
+### Defining presets
+
+Add a `presets` object to your plugin configuration. Each key is the preset name, and the value contains the fetch and mapping settings.
+
+**TypeScript** (`config/plugins.ts`):
+```ts
+import { RemoteSelectPluginOptions } from 'strapi-plugin-remote-select/dist/server';
+
+export default () => ({
+  'remote-select': {
+    enabled: true,
+    config: {
+      variables: {},
+      presets: {
+        'get-products': {
+          fetch: {
+            url: 'https://dummyjson.com/products',
+            method: 'GET',
+          },
+          mapping: {
+            sourceJsonPath: '$.products.*',
+            labelJsonPath: '$.title',
+            valueJsonPath: '$.id',
+          },
+        },
+      },
+    } as RemoteSelectPluginOptions,
+  },
+});
+```
+
+**JavaScript** (`config/plugins.js`):
+```js
+module.exports = ({ env }) => ({
+  'remote-select': {
+    enabled: true,
+    config: {
+      variables: {
+        authToken: env('API_AUTH_TOKEN'),
+      },
+      presets: {
+        'get-products': {
+          fetch: {
+            url: 'https://dummyjson.com/products',
+            method: 'GET',
+          },
+          mapping: {
+            sourceJsonPath: '$.products.*',
+            labelJsonPath: '$.title',
+            valueJsonPath: '$.id',
+          },
+        },
+        'search-users': {
+          fetch: {
+            url: 'https://api.example.com/users/search?q={{ q }}',
+            method: 'GET',
+            headers: {
+              'Authorization': 'Bearer {{ authToken }}',
+            },
+          },
+          mapping: {
+            sourceJsonPath: '$.users',
+            labelJsonPath: '$.name',
+            valueJsonPath: '$.id',
+          },
+        },
+      },
+    },
+  },
+});
+```
+
+### Preset options
+
+Each preset has `fetch` and `mapping` sections:
+
+**`fetch`** — request configuration:
+
+| Field     | Type                           | Default | Description                                                         |
+| --------- | ------------------------------ | ------- | ------------------------------------------------------------------- |
+| `url`     | `string`                       | —       | **Required.** The API endpoint URL                                  |
+| `method`  | `string`                       | `GET`   | HTTP method (`GET`, `POST`, or `PUT`)                               |
+| `body`    | `string`                       | —       | Request body (for POST/PUT requests)                                |
+| `headers` | `Record<string, string/number>` | —       | Headers as key-value object (e.g., `{ Authorization: 'Bearer {{ authToken }}' }`) |
+
+**`mapping`** — response mapping:
+
+| Field            | Type     | Default | Description                                       |
+| ---------------- | -------- | ------- | ------------------------------------------------- |
+| `sourceJsonPath` | `string` | `$`     | JSONPath to the options array in the response      |
+| `labelJsonPath`  | `string` | `$`     | JSONPath or `{{ template }}` for the option label  |
+| `valueJsonPath`  | `string` | `$`     | JSONPath for the option value                      |
+
+### Using presets
+
+When configuring a remote-select or searchable-remote-select field in the content-type builder, select a preset from the **Preset** dropdown (or type a preset name if no presets are loaded). When a preset is selected, the custom fetch configuration fields below are ignored — all settings come from the preset.
+
+For searchable presets, use `{{ q }}` in the URL or body — the search term will be substituted server-side at request time.
 
 ### Remote select input
 
@@ -163,7 +266,7 @@ _We are going to use `id` field from a product object as value and `title` field
 
 Label examples:
 - JSONPath: set label path to `$.title`
-- Lodash template: set label path to `<%= title %> - <%= category %>`
+- Template: set label path to `{{ title }} - {{ category }}`
 
 ![Remote select example configured settings window](https://github.com/dmitriy-nz/strapi-plugin-remote-select/raw/main/screenshots/remote-select-configured-window.png)
 

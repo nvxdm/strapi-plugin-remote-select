@@ -4,7 +4,7 @@ import { getRemoteSelectRegisterOptions } from '../../utils/getRemoteSelectRegis
 import getTrad from '../../utils/getTrad';
 import RemoteSelectInputIcon from '../RemoteSelectInputIcon';
 
-export function registerRemoteSelect(app: StrapiApp): void {
+export function registerRemoteSelect(app: StrapiApp, presetNames: string[]): void {
   app.customFields.register({
     name: 'remote-select',
     pluginId: pluginId,
@@ -21,6 +21,6 @@ export function registerRemoteSelect(app: StrapiApp): void {
     components: {
       Input: async () => import(/* webpackChunkName: "RemoteSelect" */ './RemoteSelect'),
     },
-    options: getRemoteSelectRegisterOptions('base'),
+    options: getRemoteSelectRegisterOptions('base', presetNames),
   });
 }

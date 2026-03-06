@@ -8,4 +8,13 @@ export default [
       auth: false,
     },
   },
+  {
+    method: 'GET',
+    path: '/presets',
+    handler: 'FetchOptionsProxyController.getPresets',
+    config: {
+      policies: [],
+      auth: false,
+    },
+  },
 ];

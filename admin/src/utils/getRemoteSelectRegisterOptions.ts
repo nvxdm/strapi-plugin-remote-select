@@ -13,7 +13,7 @@ const translationsOptions: Record<string, Record<SelectType, MessageDescriptor>>
     },
     searchable: {
       id: getTrad('basic.searchable-source-url-note'),
-      defaultMessage: 'The string "{q}" in the url will be replaced with the search phrase',
+      defaultMessage: 'The string "{{ q }}" in the url will be replaced with the search phrase',
     },
   },
   fetchBodyDescription: {
@@ -24,7 +24,7 @@ const translationsOptions: Record<string, Record<SelectType, MessageDescriptor>>
     searchable: {
       id: getTrad('basic.searchable-fetch-body-note'),
       defaultMessage:
-        'Fetch options request body. The string "{q}" in the url will be replaced with the search phrase',
+        'Fetch options request body. The string "{{ q }}" in the body will be replaced with the search phrase',
     },
   },
   multiModeDescription: {
@@ -46,14 +46,84 @@ function getTranslationBySelectType(
   return translationConfig[type];
 }
 
-export function getRemoteSelectRegisterOptions(type: SelectType): CustomFieldOptions {
+function buildPresetOptions(presetNames: string[]) {
+  const customOption = {
+    key: '__custom__',
+    defaultValue: '',
+    value: '',
+    metadatas: {
+      intlLabel: {
+        id: getTrad('basic.preset-option-custom'),
+        defaultMessage: 'Custom configuration',
+      },
+    },
+  };
+
+  const presetOptions = presetNames.map((name) => ({
+    key: name,
+    value: name,
+    metadatas: {
+      intlLabel: {
+        id: getTrad(`basic.preset-option-${name}`),
+        defaultMessage: name,
+      },
+    },
+  }));
+
+  return [customOption, ...presetOptions];
+}
+
+function buildPresetField(presetNames: string[]) {
+  if (presetNames.length > 0) {
+    return {
+      name: 'options.preset' as any,
+      type: 'select' as any,
+      defaultValue: '',
+      intlLabel: {
+        id: getTrad('basic.preset-label'),
+        defaultMessage: 'Preset',
+      },
+      description: {
+        id: getTrad('basic.preset-note'),
+        defaultMessage:
+          'Select a preset from your plugin configuration. When set, the fetch configuration below is ignored.',
+      },
+      options: buildPresetOptions(presetNames),
+    } as any;
+  }
+
+  return {
+    name: 'options.preset' as any,
+    type: 'string' as any,
+    intlLabel: {
+      id: getTrad('basic.preset-label'),
+      defaultMessage: 'Preset name',
+    },
+    description: {
+      id: getTrad('basic.preset-note'),
+      defaultMessage:
+        'Enter a preset name from your plugin configuration (config/plugins.js). When set, the fetch configuration below is ignored. Leave empty for custom configuration.',
+    },
+  };
+}
+
+export function getRemoteSelectRegisterOptions(
+  type: SelectType,
+  presetNames: string[] = []
+): CustomFieldOptions {
   return {
     base: [
       {
         sectionTitle: {
-          // Add a "Format" settings section
+          id: getTrad('basic.section-label-preset'),
+          defaultMessage: 'Configuration preset',
+        },
+        items: [buildPresetField(presetNames)],
+      },
+      {
+        sectionTitle: {
           id: getTrad('basic.section-label-source'),
-          defaultMessage: 'Options fetching configuration',
+          defaultMessage: 'Custom fetch configuration',
         },
         items: [
           {
@@ -164,7 +234,7 @@ export function getRemoteSelectRegisterOptions(type: SelectType): CustomFieldOpt
             description: {
               id: getTrad('basic.labelJsonPath-note'),
               defaultMessage:
-                'JSON path or lodash template to generate label. Use JSON path (e.g., "$.title") to extract a single field, or lodash template syntax to combine multiple fields (e.g., "<%= title %> - <%= category %>"). "$" represents each option item selected from "JSON path to options array".',
+                'JSON path or template to generate label. Use JSON path (e.g., "$.title") to extract a single field, or template syntax to combine multiple fields (e.g., "{{ title }} - {{ category }}"). Supports dot-path access for nested properties (e.g., "{{ address.city }}"). "$" represents each option item selected from "JSON path to options array".',
             },
           },
           {
@@ -238,11 +308,23 @@ export function getRemoteSelectRegisterOptions(type: SelectType): CustomFieldOpt
     ],
     validator() {
       return {
-        fetch: yup.object().shape({
-          url: yup.string().required(),
-          method: yup.string().oneOf(['GET', 'POST', 'PUT']).required(),
-          body: yup.string().optional(),
-          headers: yup.string().optional(),
+        preset: yup.string().optional(),
+        fetch: yup.object().when('preset', {
+          is: (val: any) => !val,
+          then: (schema: any) =>
+            schema.shape({
+              url: yup.string().required(),
+              method: yup.string().oneOf(['GET', 'POST', 'PUT']).required(),
+              body: yup.string().optional(),
+              headers: yup.string().optional(),
+            }),
+          otherwise: (schema: any) =>
+            schema.shape({
+              url: yup.string().optional(),
+              method: yup.string().oneOf(['GET', 'POST', 'PUT']).optional(),
+              body: yup.string().optional(),
+              headers: yup.string().optional(),
+            }),
         }),
         mapping: yup
           .object()

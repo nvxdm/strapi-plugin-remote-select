@@ -1,5 +1,5 @@
 {
-  "version": "2.0.11",
+  "version": "5.0.0",
   "keywords": [
     "strapi select",
     "strapi multi selects",
@@ -38,29 +38,28 @@
   "dependencies": {
     "@strapi/design-system": "^2.0.0-rc.12",
     "@strapi/icons": "^2.0.0-rc.12",
-    "react-intl": "^6.8.4",
     "jsonpath": "^1.1.1",
-    "lodash-es": "^4.17.21"
+    "micromustache": "^8.0.3",
+    "react-intl": "^6.8.4"
   },
   "devDependencies": {
-    "@strapi/strapi": "^5.2.0",
     "@strapi/sdk-plugin": "^5.2.7",
+    "@strapi/strapi": "^5.2.0",
+    "@strapi/typescript-utils": "^5.2.0",
+    "@types/jsonpath": "^0.2.4",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
     "prettier": "^3.3.3",
+    "prettier-plugin-organize-imports": "^3.2.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.27.0",
     "styled-components": "^6.1.13",
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "^18.3.1",
-    "@strapi/typescript-utils": "^5.2.0",
-    "typescript": "^5.6.3",
-    "@types/jsonpath": "^0.2.4",
-    "@types/lodash-es": "^4.17.12",
-    "prettier-plugin-organize-imports": "^3.2.4"
+    "typescript": "^5.6.3"
   },
   "peerDependencies": {
-    "@strapi/strapi": "^5.2.0",
     "@strapi/sdk-plugin": "^5.2.7",
+    "@strapi/strapi": "^5.2.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.27.0",

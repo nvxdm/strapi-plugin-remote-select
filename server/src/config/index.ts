@@ -3,6 +3,7 @@ import { RemoteSelectPluginOptions } from '../../../types/RemoteSelectPluginOpti
 export default {
   default: {
     variables: {},
+    presets: {},
   } as RemoteSelectPluginOptions,
   validator() {},
 };

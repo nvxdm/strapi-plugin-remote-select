@@ -16,6 +16,8 @@ import policies from './policies';
 import routes from './routes';
 import services from './services';
 
+export * from './../../types/RemoteSelectPluginOptions';
+
 export default {
   register,
   bootstrap,
