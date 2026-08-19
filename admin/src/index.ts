@@ -28,7 +28,12 @@ export default {
         return import(`./translations/${locale}.json`)
           .then(({ default: data }) => {
             return {
-              data: getTranslation(data),
+              data: Object.fromEntries(
+                Object.entries(data as Record<string, string>).map(([key, value]) => [
+                  getTranslation(key),
+                  value,
+                ])
+              ),
               locale,
             };
           })
