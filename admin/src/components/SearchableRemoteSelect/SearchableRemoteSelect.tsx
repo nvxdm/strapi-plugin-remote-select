@@ -6,7 +6,7 @@ import { FlexibleSelectConfig } from '../../../../types/FlexibleSelectConfig';
 import { SearchableRemoteSelectValue } from '../../../../types/SearchableRemoteSelectValue';
 
 export default function SearchableRemoteSelect(attrs: any) {
-  const { name, error, hint, onChange, value, label, attribute, required } = attrs;
+  const { name, error, hint, onChange, value, label, attribute, required, placeholder } = attrs;
 
   const selectConfiguration: FlexibleSelectConfig = attribute.options;
 
@@ -233,10 +233,13 @@ export default function SearchableRemoteSelect(attrs: any) {
         id={generatedId}
         error={error}
         loading={isLoading}
-        placeholder={formatMessage({
-          id: 'remote-select.searchable-select.placeholder',
-          defaultMessage: 'Search a new values',
-        })}
+        placeholder={
+          placeholder ||
+          formatMessage({
+            id: 'remote-select.searchable-select.placeholder',
+            defaultMessage: 'Search a new values',
+          })
+        }
         loadingMessage={formatMessage({
           id: 'remote-select.select.loading-message',
           defaultMessage: 'Loading...',
